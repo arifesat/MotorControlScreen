@@ -15,7 +15,7 @@ namespace MotorControlScreen.View.UserControls
     /// <summary>
     /// Interaction logic for MotorControlWindow.xaml
     /// </summary>
-    public partial class MotorControlView : Window
+    public partial class MotorControlView : UserControl
     {
         public MotorControlView()
         {
@@ -37,5 +37,4 @@ namespace MotorControlScreen.View.UserControls
 
         }
     }
-}
 }
