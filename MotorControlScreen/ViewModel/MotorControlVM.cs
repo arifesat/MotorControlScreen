@@ -4,6 +4,9 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.IO.Ports;
+using System.Windows.Input;
+using System.Linq;
 
 namespace MotorControlScreen.ViewModel
 {
@@ -26,18 +29,24 @@ namespace MotorControlScreen.ViewModel
             set { _selectedMotor = value; OnPropertyChanged(); }
         }
 
-        public ObservableCollection<string> SerialPorts { get; } = new ObservableCollection<string>
+        public ObservableCollection<string> SerialPorts { get; } = new ObservableCollection<string>();
+
+        public ICommand RefreshPortsCommand { get; }
+
+        private void RefreshPorts(object obj)
         {
-            "COM1",
-            "COM2",
-            "COM3",
-            "COM4",
-            "COM5",
-            "COM6",
-            "COM7",
-            "COM8",
-            "COM9"
-        };
+            SerialPorts.Clear();
+            string[] ports = SerialPort.GetPortNames();
+            foreach (var port in ports)
+            {
+                SerialPorts.Add(port);
+            }
+
+            if (!SerialPorts.Contains(SelectedSerialPort))
+            {
+                SelectedSerialPort = SerialPorts.FirstOrDefault();
+            }
+        }
 
         private string _selectedSerialPort;
 
@@ -102,25 +111,11 @@ namespace MotorControlScreen.ViewModel
             {
                 if (_isLeftChecked != value)
                 {
-                    if (value)
-                    {
-                        _isLeftChecked = value;
-                        OnPropertyChanged();
-                        IsRightChecked = false;
-                        DirectionValue = "1";
-                    }
-                    else
-                    {
-                        if(IsRightChecked)
-                        {
-                            _isLeftChecked = value;
-                            OnPropertyChanged();
-                        }
-                        else
-                        {
-                            OnPropertyChanged();
-                        }
-                    }
+                    _isLeftChecked = value;
+                    _isRightChecked = !value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(IsRightChecked));
+                    DirectionValue = _isLeftChecked ? "1" : "0";
                 }
             }
         }
@@ -134,33 +129,21 @@ namespace MotorControlScreen.ViewModel
             {
                 if (_isRightChecked != value)
                 {
-                    if (value)
-                    {
-                        _isRightChecked = value;
-                        OnPropertyChanged();
-                        IsLeftChecked = false;
-                        DirectionValue = "0";
-                    }
-                    else
-                    {
-                        if (IsLeftChecked)
-                        {
-                            _isRightChecked = value;
-                            OnPropertyChanged();
-                        }
-                        else
-                        {
-                            OnPropertyChanged();
-                        }
-                    }
+                    _isRightChecked = value;
+                    _isLeftChecked = !value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(IsLeftChecked));
+                    DirectionValue = _isRightChecked ? "0" : "1";
                 }
             }
         }
 
         public MotorControlVM()
         {
+            RefreshPortsCommand = new RelayCommand(RefreshPorts);
+            RefreshPorts(null);
+
             SelectedMotor = Motors.FirstOrDefault();
-            SelectedSerialPort = SerialPorts.FirstOrDefault();
 
             IsRightChecked = true;
         }
