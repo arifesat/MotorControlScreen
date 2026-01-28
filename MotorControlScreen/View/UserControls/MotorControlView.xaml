@@ -51,6 +51,7 @@
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
             <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
             <Setter Property="Padding" Value="6, 3, 5, 3"/>
+            <Setter Property="Height" Value="30"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type ComboBox}">
@@ -137,6 +138,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!--Switch Style-->
         <Style x:Key="ModernSwitchStyle" TargetType="{x:Type ToggleButton}">
             <Setter Property="Template">
                 <Setter.Value>
@@ -207,6 +209,49 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        
+        <!--Rounded Button Style-->
+        <Style x:Key="RoundedBtnStyle" TargetType="Button">
+            <Setter Property="Background" Value="#266584"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" 
+                                CornerRadius="5" 
+                                Background="{TemplateBinding Background}" 
+                                BorderThickness="{TemplateBinding BorderThickness}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                SnapsToDevicePixels="true">
+                            <ContentPresenter x:Name="contentPresenter" 
+                                              Focusable="False" 
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" 
+                                              Margin="{TemplateBinding Padding}" 
+                                              RecognizesAccessKey="True" 
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" 
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter Property="Background" TargetName="border" Value="#3A8FB5"/>
+                                <Setter Property="Cursor" Value="Hand"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="true">
+                                <Setter Property="Background" TargetName="border" Value="#1B495F"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="false">
+                                <Setter Property="Background" TargetName="border" Value="#DDDDDD"/>
+                                <Setter Property="Foreground" Value="#888888"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
     </UserControl.Resources>
 
     <Grid>
@@ -227,13 +272,18 @@
                           Padding="5"/>
                 <Button Grid.Column="1"
                         Command="{Binding RefreshPortsCommand}"
-                        Background="#266584"
-                        Foreground="White"
-                        BorderBrush="#272727"
-                        Content="Refresh" 
-                        Margin="5,0,0,0" 
-                        Padding="5"/>
+                        Style="{StaticResource RoundedBtnStyle}"
+                        ToolTip="Refresh Ports"
+                        Margin="15,0,0,0">
+                    <Grid Width="16" Height="16">
+                        <Path Data="M17.65,6.35C16.2,4.9,14.21,4,12,4c-4.42,0-7.99,3.58-7.99,8s3.57,8,7.99,8c3.73,0,6.84-2.55,7.73-6h-2.08 c-0.82,2.33-3.04,4-5.65,4c-3.31,0-6-2.69-6-6s2.69-6,6-6c1.66,0,3.14,0.69,4.22,1.78L13,11h7V4L17.65,6.35z" 
+                          Fill="White" 
+                          Stretch="Uniform"/>
+                    </Grid>
+                </Button>
             </Grid>
+            <TextBlock TextWrapping="Wrap" 
+                       Foreground="Gray"/>
 
             <TextBlock Text="Select Motor:" 
                        Foreground="White"
@@ -244,7 +294,6 @@
                       Style="{StaticResource DarkComboBoxStyle}"
                       Margin="0,0,0,15" 
                       Padding="5"/>
-
             <TextBlock Text="Step Count:"
                        Foreground="White"
                        FontWeight="Bold" 
@@ -309,16 +358,10 @@
             </Grid>
 
             <Button Content="Run Motor"
-                    Background="#266584"
-                    Foreground="White"
+                    Style="{StaticResource RoundedBtnStyle}"
                     Height="40" 
                     Margin="0,10,0,10" 
-                    FontSize="14" 
-                    FontWeight="Bold"
-                    BorderBrush="Transparent"/>
-
-            <TextBlock TextWrapping="Wrap" 
-                       Foreground="Gray"/>
+                    FontSize="14"/>
         </StackPanel>
     </Grid>
 </UserControl>
