@@ -7,6 +7,7 @@ using System.Text;
 using System.IO.Ports;
 using System.Windows.Input;
 using System.Linq;
+using System.Windows;
 
 namespace MotorControlScreen.ViewModel
 {
@@ -32,6 +33,7 @@ namespace MotorControlScreen.ViewModel
         public ObservableCollection<string> SerialPorts { get; } = new ObservableCollection<string>();
 
         public ICommand RefreshPortsCommand { get; }
+        public ICommand RunMotorCommand { get; }
 
         private void RefreshPorts(object obj)
         {
@@ -46,6 +48,17 @@ namespace MotorControlScreen.ViewModel
             {
                 SelectedSerialPort = SerialPorts.FirstOrDefault();
             }
+        }
+
+        private void ExecuteRunMotor(object obj)
+        {
+            string commandToSend = RunMotor();
+
+            // TODO: Add your SerialPort.Write logic here
+            // Example:
+            // if (SelectedSerialPort != null) { ... serialPort.Write(commandToSend); }
+            System.Diagnostics.Debug.WriteLine($"Sending: {commandToSend}");
+            MessageBox.Show($"Sending: {commandToSend}");
         }
 
         private string _selectedSerialPort;
@@ -121,6 +134,7 @@ namespace MotorControlScreen.ViewModel
         public MotorControlVM()
         {
             RefreshPortsCommand = new RelayCommand(RefreshPorts);
+            RunMotorCommand = new RelayCommand(ExecuteRunMotor);
             RefreshPorts(null);
 
             SelectedMotor = Motors.FirstOrDefault();
