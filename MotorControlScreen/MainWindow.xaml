@@ -8,8 +8,9 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
     <Grid>
-        <views:MotorControlView HorizontalAlignment="Left"
+        <views:MotorControlView HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                Width="300"/>
+                                Width="300"
+                                Height="auto"/>
     </Grid>
 </Window>

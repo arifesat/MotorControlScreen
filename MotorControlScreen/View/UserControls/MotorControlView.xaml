@@ -137,10 +137,104 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="ModernSwitchStyle" TargetType="{x:Type ToggleButton}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                        <Grid Width="60" Height="30" Cursor="Hand">
+                            <Border x:Name="Track"
+                                CornerRadius="15"
+                                Background="#3184AD"
+                                BorderBrush="Transparent"
+                                BorderThickness="1"/>
+                            <Grid x:Name="Thumb"
+                              Width="26" Height="26"
+                              HorizontalAlignment="Left"
+                              Margin="2"
+                              RenderTransformOrigin="0.5,0.5">
+                                <Grid.RenderTransform>
+                                    <TranslateTransform x:Name="ThumbTranslate"/>
+                                </Grid.RenderTransform>
+                                <Ellipse Fill="White"/>
+                                <Path x:Name="Arrow"
+                                  Data="M 6,0 L 0,5 L 6,10"
+                                  Stroke="#3E3E42"
+                                  StrokeThickness="2"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  RenderTransformOrigin="0.5,0.5">
+                                    <Path.RenderTransform>
+                                        <RotateTransform x:Name="ArrowRotate" Angle="0"/>
+                                    </Path.RenderTransform>
+                                </Path>
+                            </Grid>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="ThumbTranslate"
+                                                     Storyboard.TargetProperty="X"
+                                                     To="30" Duration="0:0:0.3"/>
+                                            <DoubleAnimation Storyboard.TargetName="ArrowRotate"
+                                                     Storyboard.TargetProperty="Angle"
+                                                     To="180" Duration="0:0:0.3"/>
+                                            <ColorAnimation Storyboard.TargetName="Track"
+                                                    Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                                    To="#266584" Duration="0:0:0.3"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="ThumbTranslate"
+                                                     Storyboard.TargetProperty="X"
+                                                     To="0" Duration="0:0:0.3"/>
+                                            <DoubleAnimation Storyboard.TargetName="ArrowRotate"
+                                                     Storyboard.TargetProperty="Angle"
+                                                     To="0" Duration="0:0:0.3"/>
+                                            <ColorAnimation Storyboard.TargetName="Track"
+                                                    Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                                    To="#3184ad" Duration="0:0:0.3"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
     <Grid>
         <StackPanel Margin="20">
+            <TextBlock Text="Serial Port:" 
+                       Foreground="White"
+                       FontWeight="Bold" 
+                       Margin="0,0,0,5"/>
+            <Grid Margin="0,0,0,15">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ComboBox Grid.Column="0" 
+                          ItemsSource="{Binding SerialPorts}"
+                          SelectedItem="{Binding SelectedSerialPort}"
+                          Style="{StaticResource DarkComboBoxStyle}"
+                          Padding="5"/>
+                <Button Grid.Column="1"
+                        Command="{Binding RefreshPortsCommand}"
+                        Background="#266584"
+                        Foreground="White"
+                        BorderBrush="#272727"
+                        Content="Refresh" 
+                        Margin="5,0,0,0" 
+                        Padding="5"/>
+            </Grid>
+
             <TextBlock Text="Select Motor:" 
                        Foreground="White"
                        FontWeight="Bold" 
@@ -186,54 +280,32 @@
                        Foreground="White"
                        FontWeight="Bold" 
                        Margin="0,0,0,5"/>
-            <Grid Margin="10">
+            <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Grid Grid.Column="0">
-                    <CheckBox Content="Sol"
-                       Foreground="White"
-                              IsChecked="{Binding IsLeftChecked}"
-                              FontWeight="Bold"
-                              Margin="5"
-                              BorderThickness="2"
-                              Cursor="Hand"
-                              HorizontalAlignment="Center"/>
-                </Grid>
-                <Grid Grid.Column="1">
-                    <CheckBox Content="Sağ"
-                       Foreground="White"
+                <TextBlock Text="Sol"
+                           Foreground="White"
+                           FontWeight="Bold"
+                           FontSize="16"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center"/>
+                <ToggleButton Style="{StaticResource ModernSwitchStyle}" 
                               IsChecked="{Binding IsRightChecked}"
-                              FontWeight="Bold"
-                              Margin="5"
-                              BorderThickness="2"
-                              Cursor="Hand"
-                              HorizontalAlignment="Center"/>
-                </Grid>
-            </Grid>
-
-            <TextBlock Text="Serial Port:" 
-                       Foreground="White"
-                       FontWeight="Bold" 
-                       Margin="0,0,0,5"/>
-            <Grid Margin="0,0,0,15">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <ComboBox Grid.Column="0" 
-                          ItemsSource="{Binding SerialPorts}"
-                          SelectedItem="{Binding SelectedSerialPort}"
-                          Style="{StaticResource DarkComboBoxStyle}"
-                          Padding="5"/>
-                <Button Grid.Column="1"
-                        Background="#266584"
-                        Foreground="White"
-                        BorderBrush="#272727"
-                        Content="Refresh" 
-                        Margin="5,0,0,0" 
-                        Padding="5"/>
+                              Margin="0,15,0,15"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              Grid.Column="1"/>
+                <TextBlock Text="Sağ"
+                           Grid.Column="2"
+                           Foreground="White"
+                           FontWeight="Bold"
+                           FontSize="16"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Center"/>
+                
             </Grid>
 
             <Button Content="Run Motor"
