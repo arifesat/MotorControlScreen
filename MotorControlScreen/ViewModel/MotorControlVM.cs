@@ -134,6 +134,27 @@ namespace MotorControlScreen.ViewModel
             return $"<M{motorIndex}{DirectionValue}{StepCount:D5}>";
         }
 
+        public string ActivateMotor()
+        {
+            int motorIndex = Motors.IndexOf(SelectedMotor);
+            return $"<E{motorIndex}1>";
+        }
+
+        public string DeactivateMotor()
+        {
+            int motorIndex = Motors.IndexOf(SelectedMotor);
+            return $"<E{motorIndex}0>";
+        }
+
+        public string RunMotor()
+        {
+            string s1 = ActivateMotor();
+            string s2 = GetCommandParameter();
+            string s3 = DeactivateMotor();
+
+            return s1 + s2 + s3;
+        }
+
         public event PropertyChangedEventHandler PropertyChanged;
         protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
