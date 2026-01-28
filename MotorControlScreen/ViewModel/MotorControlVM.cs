@@ -102,24 +102,6 @@ namespace MotorControlScreen.ViewModel
             set { _directionValue = value; OnPropertyChanged(); }
         }
 
-        private bool _isLeftChecked;
-
-        public bool IsLeftChecked
-        {
-            get => _isLeftChecked;
-            set
-            {
-                if (_isLeftChecked != value)
-                {
-                    _isLeftChecked = value;
-                    _isRightChecked = !value;
-                    OnPropertyChanged();
-                    OnPropertyChanged(nameof(IsRightChecked));
-                    DirectionValue = _isLeftChecked ? "1" : "0";
-                }
-            }
-        }
-
         private bool _isRightChecked;
 
         public bool IsRightChecked
@@ -130,9 +112,7 @@ namespace MotorControlScreen.ViewModel
                 if (_isRightChecked != value)
                 {
                     _isRightChecked = value;
-                    _isLeftChecked = !value;
                     OnPropertyChanged();
-                    OnPropertyChanged(nameof(IsLeftChecked));
                     DirectionValue = _isRightChecked ? "0" : "1";
                 }
             }
