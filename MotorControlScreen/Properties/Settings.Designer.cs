@@ -70,5 +70,17 @@ namespace MotorControlScreen.Properties {
                 this["LastPortDeviceId"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int baudRate {
+            get {
+                return ((int)(this["baudRate"]));
+            }
+            set {
+                this["baudRate"] = value;
+            }
+        }
     }
 }

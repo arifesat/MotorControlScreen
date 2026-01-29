@@ -56,6 +56,35 @@ namespace MotorControlScreen.ViewModel
             }
         }
 
+        private int _selectedBaudRate;
+        public int SelectedBaudRate
+        {
+            get => _selectedBaudRate;
+            set
+            {
+                if (_selectedBaudRate != value)
+                {
+                    _selectedBaudRate = value;
+                    OnPropertyChanged();
+
+                    if (_serialPort != null)
+                    {
+                        try
+                        {
+                            _serialPort.BaudRate = value;
+                        }
+                        catch (Exception ex)
+                        {
+                            System.Diagnostics.Debug.WriteLine("BaudRate update error: " + ex.Message);
+                        }
+                    }
+
+                    Properties.Settings.Default.baudRate = value;
+                    Properties.Settings.Default.Save();
+                }
+            }
+        }
+
         public ObservableCollection<MotorItem> Motors { get; } = new ObservableCollection<MotorItem>
         {
             new MotorItem { Name = "Motor 1" },
@@ -336,7 +365,11 @@ namespace MotorControlScreen.ViewModel
         public MotorControlVM()
         {
             _serialPort = new SerialPort();
-            _serialPort.BaudRate = 9600;
+
+            int savedBaud = Properties.Settings.Default.baudRate;
+            if (savedBaud <= 0) savedBaud = 115200; // Default if not set properly
+            SelectedBaudRate = savedBaud;
+            
             _serialPort.DtrEnable = true; // ESP32'yi uyandırır
             _serialPort.RtsEnable = true;
             _serialPort.DataReceived += SerialPort_DataReceived;
@@ -368,6 +401,7 @@ namespace MotorControlScreen.ViewModel
             Properties.Settings.Default.Motor1Name = Motors[0].Name;
             Properties.Settings.Default.Motor2Name = Motors[1].Name;
             Properties.Settings.Default.Motor3Name = Motors[2].Name;
+            Properties.Settings.Default.baudRate = _serialPort.BaudRate;
             Properties.Settings.Default.Save();
         }
 

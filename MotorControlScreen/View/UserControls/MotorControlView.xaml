@@ -283,6 +283,23 @@
                     </Grid>
                 </Button>
             </Grid>
+
+            <StackPanel>
+                <TextBlock Text="Baud Rate:"
+                           FontWeight="Bold"
+                           FontSize="12"
+                           Foreground="White"
+                           Margin="5"/>
+                <TextBox Text="{Binding SelectedBaudRate, UpdateSourceTrigger=LostFocus}" 
+                         Foreground="White"
+                         Margin="0,0,0,5"
+                         Background="#272727"
+                         Padding="5"
+                         BorderBrush="Transparent"
+                         Height="30"
+                         VerticalContentAlignment="Center"/>
+            </StackPanel>
+            
             <StackPanel>
                 <TextBlock Text="Cihaz Instance ID:"
                            FontWeight="Bold"
