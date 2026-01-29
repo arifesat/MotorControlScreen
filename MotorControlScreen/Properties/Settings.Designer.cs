@@ -58,5 +58,17 @@ namespace MotorControlScreen.Properties {
                 this["Motor3Name"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string LastPortDeviceId {
+            get {
+                return ((string)(this["LastPortDeviceId"]));
+            }
+            set {
+                this["LastPortDeviceId"] = value;
+            }
+        }
     }
 }

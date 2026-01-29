@@ -12,15 +12,44 @@ using System.Windows;
 
 namespace MotorControlScreen.ViewModel
 {
+    public class SerialPortItem
+    {
+        public string PortName { get; set; }
+        public string DeviceId { get; set; }
+        public string Description { get; set; }
+
+        public override string ToString() => Description;
+    }
+
     internal class MotorControlVM : INotifyPropertyChanged
     {
+        public ObservableCollection<SerialPortItem> SerialPorts { get; } = new ObservableCollection<SerialPortItem>();
+
+
+        private SerialPortItem _selectedSerialPort;
+
+        public SerialPortItem SelectedSerialPort
+        {
+            get => _selectedSerialPort;
+            set
+            {
+                _selectedSerialPort = value;
+                OnPropertyChanged();
+
+                if(value != null)
+                {
+                    Properties.Settings.Default.LastPortDeviceId = value.DeviceId;
+                    Properties.Settings.Default.Save();
+                }
+            }
+        }
+
         public ObservableCollection<MotorItem> Motors { get; } = new ObservableCollection<MotorItem>
         {
             new MotorItem { Name = "Motor 1" },
             new MotorItem { Name = "Motor 2" },
             new MotorItem { Name = "Motor 3" }
         };
-
 
         private MotorItem _selectedMotor;
 
@@ -44,8 +73,6 @@ namespace MotorControlScreen.ViewModel
                 => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
 
-        public ObservableCollection<string> SerialPorts { get; } = new ObservableCollection<string>();
-
         public ICommand RefreshPortsCommand { get; }
         public ICommand RunMotorCommand { get; }
         public ICommand OpenSettingsCommand { get; }
@@ -53,37 +80,90 @@ namespace MotorControlScreen.ViewModel
         private void RefreshPorts(object obj)
         {
             SerialPorts.Clear();
-            string[] ports = SerialPort.GetPortNames();
-            foreach (var port in ports)
+            try
             {
-                SerialPorts.Add(port);
+                using(var searcher = new ManagementObjectSearcher("SELECT * FROM Win32_PnPEntity WHERE Caption LIKE '%(COM%'"))
+                {
+                    foreach(var device in searcher.Get())
+                    {
+                        string caption = device["Caption"]?.ToString();
+                        string deviceId = device["DeviceID"]?.ToString();
+
+                        string portName = ExtractPortName(caption);
+
+                        if (!string.IsNullOrEmpty(portName))
+                        {
+                            SerialPorts.Add(new SerialPortItem
+                            {
+                                PortName = portName,
+                                DeviceId = deviceId,
+                                Description = caption
+                            });
+                        }
+                    }
+                }
+            }
+            catch(Exception ex)
+            {
+                MessageBox.Show("Portlar taranirken hata: " + ex.Message);
             }
 
-            if (!SerialPorts.Contains(SelectedSerialPort))
+            string lastId = Properties.Settings.Default.LastPortDeviceId;
+
+            if (!string.IsNullOrEmpty(lastId))
+            {
+                var foundPort = SerialPorts.FirstOrDefault(p => p.DeviceId == lastId);
+                if(foundPort != null)
+                {
+                    SelectedSerialPort = foundPort;
+                }
+                else
+                {
+                    SelectedSerialPort = SerialPorts.FirstOrDefault();
+                }
+            }
+            else
             {
                 SelectedSerialPort = SerialPorts.FirstOrDefault();
             }
         }
 
+        private string ExtractPortName(string caption)
+        {
+            if (string.IsNullOrEmpty(caption))
+            {
+                return null;
+            }
+            int startIndex = caption.LastIndexOf("(COM");
+            if (startIndex > -1)
+            {
+                int endIndex = caption.LastIndexOf(")");
+                if (endIndex > startIndex)
+                {
+                    return caption.Substring(startIndex + 1, endIndex - startIndex - 1);
+                }
+            }
+
+            return null; 
+        }
+
         private void ExecuteRunMotor(object obj)
         {
+            if(SelectedSerialPort == null)
+            {
+                MessageBox.Show("Lütfen bir port seçin.");
+                return;
+            } 
+
             string commandToSend = RunMotor();
 
             // TODO: Add your SerialPort.Write logic here
             // Example:
             // if (SelectedSerialPort != null) { ... serialPort.Write(commandToSend); }
-            System.Diagnostics.Debug.WriteLine($"Sending: {commandToSend}");
-            MessageBox.Show($"Sending: {commandToSend}");
+            System.Diagnostics.Debug.WriteLine($"Sending to {SelectedSerialPort.PortName}: {commandToSend}");
+            MessageBox.Show($"Cihaz ID: {SelectedSerialPort.DeviceId}\nPort: {SelectedSerialPort.PortName}\nVeri: {commandToSend}");
         }
-
-        private string _selectedSerialPort;
-
-        public string SelectedSerialPort
-        {
-            get { return _selectedSerialPort; }
-            set { _selectedSerialPort = value; OnPropertyChanged(); }
-        }
-
+            
         private int _stepCount;
 
         public int StepCount
@@ -173,11 +253,6 @@ namespace MotorControlScreen.ViewModel
                 {
                     SaveSettings();
                     OnPropertyChanged(nameof(Motors));
-
-                    var temp = SelectedMotor;
-                    SelectedMotor = null;
-                    SelectedMotor = temp;
-                    SaveSettings();
                 }
                 IsSettingsOpen = !IsSettingsOpen;
             });
