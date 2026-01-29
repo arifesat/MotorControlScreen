@@ -9,6 +9,8 @@ using System.IO.Ports;
 using System.Windows.Input;
 using System.Linq;
 using System.Windows;
+using System.Windows.Threading;
+using System.Diagnostics;
 
 namespace MotorControlScreen.ViewModel
 {
@@ -21,10 +23,20 @@ namespace MotorControlScreen.ViewModel
         public override string ToString() => Description;
     }
 
+    public enum CommunicationState
+    {
+        Idle,
+        WaitingForReady,
+        WaitingForProcess,
+        WaitingForDisable
+    }
+
     internal class MotorControlVM : INotifyPropertyChanged
     {
         public ObservableCollection<SerialPortItem> SerialPorts { get; } = new ObservableCollection<SerialPortItem>();
 
+        private CommunicationState _currentState = CommunicationState.Idle;
+        private SerialPort _serialPort;
 
         private SerialPortItem _selectedSerialPort;
 
@@ -103,6 +115,7 @@ namespace MotorControlScreen.ViewModel
                     }
                 }
             }
+
             catch(Exception ex)
             {
                 MessageBox.Show("Portlar taranirken hata: " + ex.Message);
@@ -153,17 +166,103 @@ namespace MotorControlScreen.ViewModel
             {
                 MessageBox.Show("Lütfen bir port seçin.");
                 return;
-            } 
+            }
 
-            string commandToSend = RunMotor();
+            try
+            {
+                if(!_serialPort.IsOpen)
+                {
+                    _serialPort.PortName = SelectedSerialPort.PortName;
+                    _serialPort.Open();
+                    
+                    _serialPort.DiscardInBuffer(); // İçeride kalmış eski logları sil
+                    _serialPort.DiscardOutBuffer();
+                }
 
-            // TODO: Add your SerialPort.Write logic here
-            // Example:
-            // if (SelectedSerialPort != null) { ... serialPort.Write(commandToSend); }
-            System.Diagnostics.Debug.WriteLine($"Sending to {SelectedSerialPort.PortName}: {commandToSend}");
-            MessageBox.Show($"Cihaz ID: {SelectedSerialPort.DeviceId}\nPort: {SelectedSerialPort.PortName}\nVeri: {commandToSend}");
+                if(_currentState != CommunicationState.Idle)
+                {
+                    MessageBox.Show("Şu an devam eden bir işlem var.");
+                    return;
+                }
+
+                string enableCmd = ActivateMotor();
+                SendSerialData(enableCmd);
+
+                _currentState = CommunicationState.WaitingForReady;
+                System.Diagnostics.Debug.WriteLine("Durum: Onay Bekliyor.");
+            }
+            catch(Exception ex)
+            {
+                MessageBox.Show("Baglanti hatas: " + ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.Message);
+                _currentState = CommunicationState.Idle;
+            }
+
+            //string commandToSend = RunMotor();
+
+            //System.Diagnostics.Debug.WriteLine($"Sending to {SelectedSerialPort.PortName}: {commandToSend}");
+            //MessageBox.Show($"Cihaz ID: {SelectedSerialPort.DeviceId}\nPort: {SelectedSerialPort.PortName}\nVeri: {commandToSend}");
         }
-            
+
+        private void SerialPort_DataReceived(object sender, SerialDataReceivedEventArgs e)
+        {
+            try
+            {
+                string response = _serialPort.ReadLine().Trim();
+                Debug.WriteLine(response);
+                System.Diagnostics.Debug.WriteLine("Gelen Veri: " + response);
+
+                switch (_currentState)
+                {
+                    case CommunicationState.WaitingForReady:
+                        if (response == "DEVICE_READY")
+                        {
+                            string motorCmd = GetCommandParameter();
+                            SendSerialData(motorCmd);
+
+                            _currentState = CommunicationState.WaitingForProcess;
+                            System.Diagnostics.Debug.WriteLine("Durum: islemin bitmesi bekleniyor.");
+                        }
+                        break;
+                    case CommunicationState.WaitingForProcess:
+                        if (response == "PROCESS_DONE")
+                        {
+                            string disableCmd = DeactivateMotor();
+                            SendSerialData(disableCmd);
+
+                            _currentState = CommunicationState.Idle;
+
+                            Application.Current.Dispatcher.Invoke(() =>
+                            {
+                                MessageBox.Show("İşlem Başarıyla Tamamlandı!");
+                            });
+                        }
+                        break;
+                }
+            }
+            catch(Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Okuma hatasi: " + ex.Message);
+            }
+        }
+
+        private void SendSerialData(string data)
+        {
+            if (_serialPort.IsOpen)
+            {
+                _serialPort.WriteLine(data);
+                System.Diagnostics.Debug.WriteLine("Giden: " + data);
+            }
+        }
+
+        public void ClosePort()
+        {
+            if (_serialPort != null && _serialPort.IsOpen)
+            {
+                _serialPort.Close();
+            }
+        }
+        
         private int _stepCount;
 
         public int StepCount
@@ -236,6 +335,12 @@ namespace MotorControlScreen.ViewModel
 
         public MotorControlVM()
         {
+            _serialPort = new SerialPort();
+            _serialPort.BaudRate = 9600;
+            _serialPort.DtrEnable = true; // ESP32'yi uyandırır
+            _serialPort.RtsEnable = true;
+            _serialPort.DataReceived += SerialPort_DataReceived;
+
             RefreshPortsCommand = new RelayCommand(RefreshPorts);
             RunMotorCommand = new RelayCommand(ExecuteRunMotor);
 

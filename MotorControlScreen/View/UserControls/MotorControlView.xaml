@@ -334,27 +334,37 @@
                                 BorderThickness="2" 
                                 BorderBrush="#266584" 
                                 Padding="15" 
-                                Width="200" 
+                                Width="250"
+                                Height="300"
                                 Margin="5">
                             
                             <StackPanel>
                                 <TextBlock Text="Motor İsimleri" FontWeight="Bold" Margin="0,0,0,10" Foreground="White"/>
-                                
-                                <TextBlock Text="Motor 1 Adı" FontSize="12" Foreground="White"/>
+
+                                <TextBlock Text="Motor 1 Adı" FontSize="14" Foreground="White" Margin="0,0,0,10"/>
                                 <TextBox Text="{Binding Motors[0].Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"
-                                         Background="#272727" Foreground="White" BorderThickness="0"/>
-                
-                                <TextBlock Text="Motor 2 Adı" FontSize="12" Foreground="White"/>
+                                         Background="#272727" Foreground="White" BorderThickness="0"
+                                         FontSize="14"
+                                         Padding="5"/>
+
+                                <TextBlock Text="Motor 2 Adı" FontSize="14" Foreground="White" Margin="0,0,0,10"/>
                                 <TextBox Text="{Binding Motors[1].Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"
-                                         Background="#272727" Foreground="White" BorderThickness="0"/>
-                
-                                <TextBlock Text="Motor 3 Adı" FontSize="12" Foreground="White"/>
+                                         Background="#272727" Foreground="White" BorderThickness="0" 
+                                         FontSize="14"
+                                         Padding="5"/>
+
+                                <TextBlock Text="Motor 3 Adı" FontSize="14" Foreground="White" Margin="0,0,0,10"/>
                                 <TextBox Text="{Binding Motors[2].Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"
-                                         Background="#272727" Foreground="White" BorderThickness="0"/>
+                                         Background="#272727" Foreground="White" BorderThickness="0"
+                                         FontSize="14"
+                                         Padding="5"/>
                 
-                                <Button Content="Kapat" 
+                                <Button Content="Kaydet" 
                                         Command="{Binding OpenSettingsCommand}"
-                                        Background="#444" Foreground="White" Cursor="Hand"/>
+                                        Background="#272727" 
+                                        Foreground="White" 
+                                        Cursor="Hand"
+                                        BorderBrush="#266584"/>
                             </StackPanel>
                         </Border>
                     </Popup>
