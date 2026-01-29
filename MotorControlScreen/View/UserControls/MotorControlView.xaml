@@ -254,7 +254,7 @@
 
     </UserControl.Resources>
 
-    <Grid>
+    <Grid x:Name="MainContainer">
         <StackPanel Margin="20">
             <TextBlock Text="Serial Port:" 
                        Foreground="White"
@@ -283,17 +283,74 @@
                 </Button>
             </Grid>
             <TextBlock TextWrapping="Wrap" 
-                       Foreground="Gray"/>
+                       Foreground="Gray"
+                       Margin="0,0,0,5"
+                       Background="#272727"/>
 
             <TextBlock Text="Select Motor:" 
                        Foreground="White"
                        FontWeight="Bold" 
                        Margin="0,0,0,5"/>
-            <ComboBox ItemsSource="{Binding Motors}"
+            <Grid Margin="0,0,0,15">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ComboBox ItemsSource="{Binding Motors}"
+                          DisplayMemberPath="Name"
                       SelectedItem="{Binding SelectedMotor}"
                       Style="{StaticResource DarkComboBoxStyle}"
-                      Margin="0,0,0,15" 
                       Padding="5"/>
+                <StackPanel Orientation="Horizontal" Grid.Column="1">
+                    <Button x:Name="SettingsButton"
+                            Style="{StaticResource RoundedBtnStyle}"
+                            ToolTip="Settings"
+                            Margin="15,0,0,0"
+                            Command="{Binding OpenSettingsCommand}">
+                        <Grid Width="16" Height="16">
+                            <Path Data="M19.43,12.98 C19.47,12.66 19.5,12.34 19.5,12 C19.5,11.66 19.47,11.34 19.43,11.02 L21.54,9.37 C21.73,9.22 21.78,8.95 21.66,8.73 L19.66,5.27 C19.54,5.05 19.27,4.97 19.05,5.05 L16.56,6.05 C16.04,5.65 15.48,5.32 14.87,5.07 L14.49,2.42 C14.45,2.18 14.24,2 14,2 L10,2 C9.76,2 9.55,2.18 9.51,2.42 L9.13,5.07 C8.52,5.32 7.96,5.65 7.44,6.05 L4.95,5.05 C4.73,4.97 4.46,5.05 4.34,5.27 L2.34,8.73 C2.21,8.95 2.27,9.22 2.46,9.37 L4.57,11.02 C4.53,11.34 4.5,11.66 4.5,12 C4.5,12.34 4.53,12.66 4.57,12.98 L2.46,14.63 C2.27,14.78 2.21,15.05 2.34,15.27 L4.34,18.73 C4.46,18.95 4.73,19.03 4.95,18.95 L7.44,17.95 C7.96,18.35 8.52,18.68 9.13,18.93 L9.51,21.58 C9.55,21.82 9.76,22 10,22 L14,22 C14.24,22 14.45,21.82 14.49,21.58 L14.87,18.93 C15.48,18.68 16.04,18.35 16.56,17.95 L19.05,18.95 C19.27,19.03 19.54,18.95 19.66,18.73 L21.66,15.27 C21.78,15.05 21.73,14.78 21.54,14.63 L19.43,12.98 z M12,15.5 C10.07,15.5 8.5,13.93 8.5,12 C8.5,10.07 10.07,8.5 12,8.5 C13.93,8.5 15.5,10.07 15.5,12 C15.5,13.93 13.93,15.5 12,15.5 Z" 
+                                  Fill="White" 
+                                  Stretch="Uniform"/>
+                        </Grid>
+                    </Button>
+                
+                    <Popup IsOpen="{Binding IsSettingsOpen}" 
+                           PlacementTarget="{Binding ElementName=MainContainer}" 
+                           Placement="Center"
+                           StaysOpen="False" 
+                           AllowsTransparency="True" 
+                           PopupAnimation="Fade">
+                        <Border Background="#191919" 
+                                CornerRadius="8" 
+                                BorderThickness="2" 
+                                BorderBrush="#266584" 
+                                Padding="15" 
+                                Width="200" 
+                                Margin="5">
+                            
+                            <StackPanel>
+                                <TextBlock Text="Motor İsimleri" FontWeight="Bold" Margin="0,0,0,10" Foreground="White"/>
+                                
+                                <TextBlock Text="Motor 1 Adı" FontSize="12" Foreground="White"/>
+                                <TextBox Text="{Binding Motors[0].Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"
+                                         Background="#272727" Foreground="White" BorderThickness="0"/>
+                
+                                <TextBlock Text="Motor 2 Adı" FontSize="12" Foreground="White"/>
+                                <TextBox Text="{Binding Motors[1].Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"
+                                         Background="#272727" Foreground="White" BorderThickness="0"/>
+                
+                                <TextBlock Text="Motor 3 Adı" FontSize="12" Foreground="White"/>
+                                <TextBox Text="{Binding Motors[2].Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"
+                                         Background="#272727" Foreground="White" BorderThickness="0"/>
+                
+                                <Button Content="Kapat" 
+                                        Command="{Binding OpenSettingsCommand}"
+                                        Background="#444" Foreground="White" Cursor="Hand"/>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                </StackPanel>
+            </Grid>
             <TextBlock Text="Step Count:"
                        Foreground="White"
                        FontWeight="Bold" 

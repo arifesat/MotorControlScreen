@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Management;
 using System.IO.Ports;
 using System.Windows.Input;
 using System.Linq;
@@ -13,27 +14,41 @@ namespace MotorControlScreen.ViewModel
 {
     internal class MotorControlVM : INotifyPropertyChanged
     {
-        public ObservableCollection<string> Motors { get; } = new ObservableCollection<string>
+        public ObservableCollection<MotorItem> Motors { get; } = new ObservableCollection<MotorItem>
         {
-            "Motor 1",
-            "Motor 2",
-            "Motor 3"
+            new MotorItem { Name = "Motor 1" },
+            new MotorItem { Name = "Motor 2" },
+            new MotorItem { Name = "Motor 3" }
         };
 
 
-        private string _selectedMotor;
+        private MotorItem _selectedMotor;
 
-
-        public string SelectedMotor
+        public MotorItem SelectedMotor
         {
             get => _selectedMotor;
             set { _selectedMotor = value; OnPropertyChanged(); }
+        }
+
+        public class MotorItem : INotifyPropertyChanged
+        {
+            private string _name;
+            public string Name
+            {
+                get => _name;
+                set { _name = value; OnPropertyChanged(); }
+            }
+
+            public event PropertyChangedEventHandler PropertyChanged;
+            protected void OnPropertyChanged([System.Runtime.CompilerServices.CallerMemberName] string name = null)
+                => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
 
         public ObservableCollection<string> SerialPorts { get; } = new ObservableCollection<string>();
 
         public ICommand RefreshPortsCommand { get; }
         public ICommand RunMotorCommand { get; }
+        public ICommand OpenSettingsCommand { get; }
 
         private void RefreshPorts(object obj)
         {
@@ -131,15 +146,60 @@ namespace MotorControlScreen.ViewModel
             }
         }
 
+        private bool _isSettingsOpen;
+        public bool IsSettingsOpen
+        {
+            get => _isSettingsOpen;
+            set { _isSettingsOpen = value; OnPropertyChanged(); }
+        }
+
+
         public MotorControlVM()
         {
             RefreshPortsCommand = new RelayCommand(RefreshPorts);
             RunMotorCommand = new RelayCommand(ExecuteRunMotor);
+
+            LoadSettings();
+
             RefreshPorts(null);
 
-            SelectedMotor = Motors.FirstOrDefault();
+            SelectedMotor = Motors.FirstOrDefault() ;
 
             IsRightChecked = true;
+
+            OpenSettingsCommand = new RelayCommand(obj =>
+            {
+                if (IsSettingsOpen)
+                {
+                    SaveSettings();
+                    OnPropertyChanged(nameof(Motors));
+
+                    var temp = SelectedMotor;
+                    SelectedMotor = null;
+                    SelectedMotor = temp;
+                    SaveSettings();
+                }
+                IsSettingsOpen = !IsSettingsOpen;
+            });
+        }
+
+        private void SaveSettings()
+        {
+            Properties.Settings.Default.Motor1Name = Motors[0].Name;
+            Properties.Settings.Default.Motor2Name = Motors[1].Name;
+            Properties.Settings.Default.Motor3Name = Motors[2].Name;
+            Properties.Settings.Default.Save();
+        }
+
+        private void LoadSettings()
+        {
+            string m1 = string.IsNullOrEmpty(Properties.Settings.Default.Motor1Name) ? "Motor 1" : Properties.Settings.Default.Motor1Name;
+            string m2 = string.IsNullOrEmpty(Properties.Settings.Default.Motor1Name) ? "Motor 2" : Properties.Settings.Default.Motor2Name;
+            string m3 = string.IsNullOrEmpty(Properties.Settings.Default.Motor1Name) ? "Motor 3" : Properties.Settings.Default.Motor3Name;
+
+            Motors[0].Name = m1;
+            Motors[1].Name = m2;
+            Motors[2].Name = m3;
         }
 
         public string GetCommandParameter()
