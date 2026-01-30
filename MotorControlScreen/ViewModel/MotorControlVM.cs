@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -11,6 +11,9 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Threading;
 using System.Diagnostics;
+using System.Threading.Tasks;
+using MotorControlScreen.Services;
+using MotorControlScreen.Models;
 
 namespace MotorControlScreen.ViewModel
 {
@@ -23,20 +26,11 @@ namespace MotorControlScreen.ViewModel
         public override string ToString() => Description;
     }
 
-    public enum CommunicationState
-    {
-        Idle,
-        WaitingForReady,
-        WaitingForProcess,
-        WaitingForDisable
-    }
-
-    internal class MotorControlVM : INotifyPropertyChanged
+    internal class MotorControlVM : INotifyPropertyChanged, IDisposable
     {
         public ObservableCollection<SerialPortItem> SerialPorts { get; } = new ObservableCollection<SerialPortItem>();
 
-        private CommunicationState _currentState = CommunicationState.Idle;
-        private SerialPort _serialPort;
+        private readonly SerialCommandService _commandService;
 
         private SerialPortItem _selectedSerialPort;
 
@@ -67,21 +61,20 @@ namespace MotorControlScreen.ViewModel
                     _selectedBaudRate = value;
                     OnPropertyChanged();
 
-                    if (_serialPort != null)
-                    {
-                        try
-                        {
-                            _serialPort.BaudRate = value;
-                        }
-                        catch (Exception ex)
-                        {
-                            Debug.WriteLine("BaudRate update error: " + ex.Message);
-                        }
-                    }
-
                     Properties.Settings.Default.baudRate = value;
                     Properties.Settings.Default.Save();
                 }
+            }
+        }
+
+        private bool _isOperationInProgress;
+        public bool IsOperationInProgress
+        {
+            get => _isOperationInProgress;
+            set
+            {
+                _isOperationInProgress = value;
+                OnPropertyChanged();
             }
         }
 
@@ -188,104 +181,83 @@ namespace MotorControlScreen.ViewModel
             return null; 
         }
 
-        private void ExecuteRunMotor(object obj)
+        private async void ExecuteRunMotor(object obj)
         {
-            if(SelectedSerialPort == null)
+            if (SelectedSerialPort == null)
             {
                 MessageBox.Show("Lütfen bir port seçin.");
                 return;
             }
 
+            if (IsOperationInProgress)
+            {
+                MessageBox.Show("Şu an devam eden bir işlem var.");
+                return;
+            }
+
             try
             {
-                if(!_serialPort.IsOpen)
+                IsOperationInProgress = true;
+
+                // Configure and open port if needed
+                _commandService.ConfigurePort(SelectedSerialPort.PortName, SelectedBaudRate);
+                
+                bool portWasJustOpened = false;
+                if (!_commandService.IsConnected)
                 {
-                    _serialPort.PortName = SelectedSerialPort.PortName;
-                    _serialPort.Open();
-                    
-                    _serialPort.DiscardInBuffer(); // İçeride kalmış eski logları sil
-                    _serialPort.DiscardOutBuffer();
-                }
-
-                if(_currentState != CommunicationState.Idle)
-                {
-                    MessageBox.Show("Şu an devam eden bir işlem var.");
-                    return;
-                }
-
-                string enableCmd = ActivateMotor();
-                SendSerialData(enableCmd);
-
-                _currentState = CommunicationState.WaitingForReady;
-                Debug.WriteLine("Durum: Onay Bekliyor.");
-            }
-            catch(Exception ex)
-            {
-                MessageBox.Show("Baglanti hatas: " + ex.Message);
-                Debug.WriteLine(ex.Message);
-                _currentState = CommunicationState.Idle;
-            }
-        }
-
-        private void SerialPort_DataReceived(object sender, SerialDataReceivedEventArgs e)
-        {
-            try
-            {
-                string response = _serialPort.ReadLine().Trim();
-                Debug.WriteLine(response);
-                Debug.WriteLine("Gelen Veri: " + response);
-                if (response.StartsWith("<") && response.EndsWith(">"))
-                {
-                    switch (_currentState)
+                    var openResult = _commandService.OpenPort();
+                    if (!openResult.IsSuccess)
                     {
-                        case CommunicationState.WaitingForReady:
-                            if (response == "<DEVICE_READY>")
-                            {
-                                string motorCmd = GetCommandParameter();
-                                SendSerialData(motorCmd);
-
-                                _currentState = CommunicationState.WaitingForProcess;
-                                Debug.WriteLine("Durum: islemin bitmesi bekleniyor.");
-                            }
-                            break;
-                        case CommunicationState.WaitingForProcess:
-                            if (response == "<PROCESS_DONE>")
-                            {
-                                string disableCmd = DeactivateMotor();
-                                SendSerialData(disableCmd);
-
-                                _currentState = CommunicationState.Idle;
-
-                                Application.Current.Dispatcher.Invoke(() =>
-                                {
-                                    MessageBox.Show("İşlem Başarıyla Tamamlandı!");
-                                });
-                            }
-                            break;
+                        MessageBox.Show(openResult.Error);
+                        return;
                     }
+                    portWasJustOpened = true;
+                }
+
+                // If port was just opened, wait for Arduino to boot (reset due to DTR)
+                //if (portWasJustOpened)
+                //{
+                //    Debug.WriteLine("Port just opened - waiting for Arduino to boot...");
+                //    await Task.Delay(2000); // Wait 2 seconds for Arduino reset and boot
+                //    _commandService.ClearBuffers(); // Clear any boot garbage
+                //}
+
+                // Get motor parameters
+                int motorIndex = Motors.IndexOf(SelectedMotor);
+                int direction = int.Parse(DirectionValue);
+                int timeoutMs = Properties.Settings.Default.commandTimeout;
+
+                // Execute motor sequence
+                var result = await _commandService.SendMotorSequenceAsync(
+                    motorIndex, 
+                    direction, 
+                    StepCount, 
+                    timeoutMs);
+
+                // Show result
+                if (result.IsSuccess)
+                {
+                    MessageBox.Show("İşlem Başarıyla Tamamlandı!");
+                }
+                else
+                {
+                    MessageBox.Show($"Hata: {result.Error}");
                 }
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                Debug.WriteLine("Okuma hatasi: " + ex.Message);
+                MessageBox.Show($"Beklenmeyen hata: {ex.Message}");
+                Debug.WriteLine($"ExecuteRunMotor error: {ex.Message}");
             }
-        }
-
-        private void SendSerialData(string data)
-        {
-            if (_serialPort.IsOpen)
+            finally
             {
-                _serialPort.WriteLine(data);
-                Debug.WriteLine("Giden: " + data);
+                IsOperationInProgress = false;
             }
         }
 
         public void ClosePort()
         {
-            if (_serialPort != null && _serialPort.IsOpen)
-            {
-                _serialPort.Close();
-            }
+            _commandService?.ClosePort();
         }
         
         private int _stepCount;
@@ -334,18 +306,18 @@ namespace MotorControlScreen.ViewModel
             set { _directionValue = value; OnPropertyChanged(); }
         }
 
-        private bool _isRightChecked;
+        private bool _directionToggleStatus;
 
-        public bool IsRightChecked
+        public bool DirectionToggleStatus
         {
-            get => _isRightChecked;
+            get => _directionToggleStatus;
             set
             {
-                if (_isRightChecked != value)
+                if (_directionToggleStatus != value)
                 {
-                    _isRightChecked = value;
+                    _directionToggleStatus = value;
                     OnPropertyChanged();
-                    DirectionValue = _isRightChecked ? "0" : "1";
+                    DirectionValue = _directionToggleStatus ? "0" : "1";
                 }
             }
         }
@@ -359,15 +331,11 @@ namespace MotorControlScreen.ViewModel
 
         public MotorControlVM()
         {
-            _serialPort = new SerialPort();
+            _commandService = new SerialCommandService();
 
             int savedBaud = Properties.Settings.Default.baudRate;
             if (savedBaud <= 0) savedBaud = 115200; // Default if not set properly
             SelectedBaudRate = savedBaud;
-            
-            _serialPort.DtrEnable = true; // ESP32'yi uyandırır
-            _serialPort.RtsEnable = true;
-            _serialPort.DataReceived += SerialPort_DataReceived;
 
             RefreshPortsCommand = new RelayCommand(RefreshPorts);
             RunMotorCommand = new RelayCommand(ExecuteRunMotor);
@@ -376,9 +344,9 @@ namespace MotorControlScreen.ViewModel
 
             RefreshPorts(null);
 
-            SelectedMotor = Motors.FirstOrDefault() ;
+            SelectedMotor = Motors.FirstOrDefault();
 
-            IsRightChecked = true;
+            DirectionToggleStatus = true;
 
             OpenSettingsCommand = new RelayCommand(obj =>
             {
@@ -396,7 +364,7 @@ namespace MotorControlScreen.ViewModel
             Properties.Settings.Default.Motor1Name = Motors[0].Name;
             Properties.Settings.Default.Motor2Name = Motors[1].Name;
             Properties.Settings.Default.Motor3Name = Motors[2].Name;
-            Properties.Settings.Default.baudRate = _serialPort.BaudRate;
+            Properties.Settings.Default.baudRate = SelectedBaudRate;
             Properties.Settings.Default.Save();
         }
 
@@ -442,6 +410,11 @@ namespace MotorControlScreen.ViewModel
         protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        public void Dispose()
+        {
+            _commandService?.Dispose();
         }
     }
 }

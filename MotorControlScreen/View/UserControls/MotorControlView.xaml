@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:MotorControlScreen.View.UserControls"
         xmlns:vm="clr-namespace:MotorControlScreen.ViewModel"
         mc:Ignorable="d"
-        d:DesignHeight="450" 
+        d:DesignHeight="500" 
         d:DesignWidth="400"
         Background="#191919">
     
@@ -301,7 +301,7 @@
             </StackPanel>
             
             <StackPanel>
-                <TextBlock Text="Cihaz Instance ID:"
+                <TextBlock Text="Device Instance ID:"
                            FontWeight="Bold"
                            FontSize="12"
                            Foreground="White"
@@ -309,7 +309,8 @@
                 <TextBlock Text="{Binding SelectedSerialPort.DeviceId}"
                            TextWrapping="Wrap" 
                            Foreground="Gray"
-                           Margin="0,0,0,5"
+                           Margin="1,0,1,5"
+                           Padding="5"
                            Background="#272727"
                            Height="30"/>
             </StackPanel>
@@ -356,27 +357,27 @@
                                 Margin="5">
                             
                             <StackPanel>
-                                <TextBlock Text="Motor İsimleri" FontWeight="Bold" Margin="0,0,0,10" Foreground="White"/>
+                                <TextBlock Text="Motor Names" FontWeight="Bold" Margin="0,0,0,10" Foreground="White"/>
 
-                                <TextBlock Text="Motor 1 Adı" FontSize="14" Foreground="White" Margin="0,0,0,10"/>
+                                <TextBlock Text="Motor 1 Name" FontSize="14" Foreground="White" Margin="0,0,0,10"/>
                                 <TextBox Text="{Binding Motors[0].Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"
                                          Background="#272727" Foreground="White" BorderThickness="0"
                                          FontSize="14"
                                          Padding="5"/>
 
-                                <TextBlock Text="Motor 2 Adı" FontSize="14" Foreground="White" Margin="0,0,0,10"/>
+                                <TextBlock Text="Motor 2 Name" FontSize="14" Foreground="White" Margin="0,0,0,10"/>
                                 <TextBox Text="{Binding Motors[1].Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"
                                          Background="#272727" Foreground="White" BorderThickness="0" 
                                          FontSize="14"
                                          Padding="5"/>
 
-                                <TextBlock Text="Motor 3 Adı" FontSize="14" Foreground="White" Margin="0,0,0,10"/>
+                                <TextBlock Text="Motor 3 Name" FontSize="14" Foreground="White" Margin="0,0,0,10"/>
                                 <TextBox Text="{Binding Motors[2].Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"
                                          Background="#272727" Foreground="White" BorderThickness="0"
                                          FontSize="14"
                                          Padding="5"/>
                 
-                                <Button Content="Kaydet" 
+                                <Button Content="Save" 
                                         Command="{Binding OpenSettingsCommand}"
                                         Background="#272727" 
                                         Foreground="White" 
@@ -403,6 +404,7 @@
                 <TextBlock Text="1-99999"
                            Foreground="LightGray"
                            Padding="5"
+                           Margin="1,0,1,0"
                            IsHitTestVisible="False"
                            Background="Transparent">
                     <TextBlock.Style>
@@ -418,7 +420,7 @@
                 </TextBlock>
 
             </Grid>
-            <TextBlock Text="Yön:" 
+            <TextBlock Text="Direction:" 
                        Foreground="White"
                        FontWeight="Bold" 
                        Margin="0,0,0,5"/>
@@ -428,19 +430,19 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Sol"
+                <TextBlock Text="1"
                            Foreground="White"
                            FontWeight="Bold"
                            FontSize="16"
                            HorizontalAlignment="Right"
                            VerticalAlignment="Center"/>
                 <ToggleButton Style="{StaticResource ModernSwitchStyle}" 
-                              IsChecked="{Binding IsRightChecked}"
+                              IsChecked="{Binding DirectionToggleStatus}"
                               Margin="0,15,0,15"
                               HorizontalAlignment="Center"
                               VerticalAlignment="Center"
                               Grid.Column="1"/>
-                <TextBlock Text="Sağ"
+                <TextBlock Text="0"
                            Grid.Column="2"
                            Foreground="White"
                            FontWeight="Bold"
