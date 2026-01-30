@@ -140,7 +140,7 @@ namespace MotorControlScreen.ViewModel
 
             catch(Exception ex)
             {
-                MessageBox.Show("Portlar taranirken hata: " + ex.Message);
+                MessageBox.Show("Error while scanning for ports " + ex.Message);
             }
 
             string lastId = Properties.Settings.Default.LastPortDeviceId;
@@ -185,13 +185,13 @@ namespace MotorControlScreen.ViewModel
         {
             if (SelectedSerialPort == null)
             {
-                MessageBox.Show("Lütfen bir port seçin.");
+                MessageBox.Show("Please select a port");
                 return;
             }
 
             if (IsOperationInProgress)
             {
-                MessageBox.Show("Şu an devam eden bir işlem var.");
+                MessageBox.Show("There is an ongoing process.");
                 return;
             }
 
@@ -215,12 +215,12 @@ namespace MotorControlScreen.ViewModel
                 }
 
                 // If port was just opened, wait for Arduino to boot (reset due to DTR)
-                //if (portWasJustOpened)
-                //{
-                //    Debug.WriteLine("Port just opened - waiting for Arduino to boot...");
-                //    await Task.Delay(2000); // Wait 2 seconds for Arduino reset and boot
-                //    _commandService.ClearBuffers(); // Clear any boot garbage
-                //}
+                if (portWasJustOpened)
+                {
+                Debug.WriteLine("Port just opened - waiting for Arduino to boot...");
+                await Task.Delay(2000); // Wait 2 seconds for Arduino reset and boot
+                _commandService.ClearBuffers(); // Clear any boot garbage
+                }
 
                 // Get motor parameters
                 int motorIndex = Motors.IndexOf(SelectedMotor);
@@ -237,16 +237,16 @@ namespace MotorControlScreen.ViewModel
                 // Show result
                 if (result.IsSuccess)
                 {
-                    MessageBox.Show("İşlem Başarıyla Tamamlandı!");
+                    MessageBox.Show("Process completed successfully!");
                 }
                 else
                 {
-                    MessageBox.Show($"Hata: {result.Error}");
+                    MessageBox.Show($"Error: {result.Error}");
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Beklenmeyen hata: {ex.Message}");
+                MessageBox.Show($"Unexpected Error: {ex.Message}");
                 Debug.WriteLine($"ExecuteRunMotor error: {ex.Message}");
             }
             finally

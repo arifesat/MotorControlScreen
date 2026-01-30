@@ -84,7 +84,7 @@ namespace MotorControlScreen.Services
             catch (Exception ex)
             {
                 Debug.WriteLine($"Port open error: {ex.Message}");
-                return Result.Failure<bool>($"Port acma hatasi: {ex.Message}");
+                return Result.Failure<bool>($"Port open error: {ex.Message}");
             }
         }
 
@@ -136,7 +136,7 @@ namespace MotorControlScreen.Services
         {
             if (!_serialPort.IsOpen)
             {
-                return Result.Failure<string>("Seri port acik degil.");
+                return Result.Failure<string>("Serial ports are not open.");
             }
 
             try
@@ -152,7 +152,7 @@ namespace MotorControlScreen.Services
                 var readyResult = await SendAndWaitAsync(enableCmd, "<DEVICE_READY>", timeoutMs);
                 if (!readyResult.IsSuccess)
                 {
-                    return Result.Failure<string>($"DEVICE_READY bekleme hatasi: {readyResult.Error}");
+                    return Result.Failure<string>($"DEVICE_READY timeout error: {readyResult.Error}");
                 }
 
                 // Step 2: Send Motor Command and wait for PROCESS_DONE
@@ -160,7 +160,7 @@ namespace MotorControlScreen.Services
                 var doneResult = await SendAndWaitAsync(motorCmd, "<PROCESS_DONE>", timeoutMs);
                 if (!doneResult.IsSuccess)
                 {
-                    return Result.Failure<string>($"PROCESS_DONE bekleme hatasi: {doneResult.Error}");
+                    return Result.Failure<string>($"PROCESS_DONE timeout error: {doneResult.Error}");
                 }
 
                 // Step 3: Send Disable Command and wait for DEVICE_IDLE
@@ -172,12 +172,12 @@ namespace MotorControlScreen.Services
                     // Don't fail the operation, just log the warning
                 }
 
-                return Result.Success("Motor islem dizisi basariyla tamamlandi.");
+                return Result.Success("Motor processes are completed.");
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"Motor sequence error: {ex.Message}");
-                return Result.Failure<string>($"Motor islem hatasi: {ex.Message}");
+                return Result.Failure<string>($"Motor process error: {ex.Message}");
             }
             finally
             {
@@ -196,7 +196,7 @@ namespace MotorControlScreen.Services
             {
                 if (_pendingResponse != null)
                 {
-                    return Result.Failure<string>("Zaten bekleyen bir islem var.");
+                    return Result.Failure<string>("Already a task is waiting.");
                 }
 
                 _pendingResponse = new TaskCompletionSource<string>();
@@ -225,7 +225,7 @@ namespace MotorControlScreen.Services
                         _pendingResponse = null;
                         _timeoutCts = null;
                     }
-                    return Result.Failure<string>($"Zaman asimi: '{expectedResponse}' bekleniyor ({timeoutMs}ms)");
+                    return Result.Failure<string>($"Timeout: '{expectedResponse}' waiting for ({timeoutMs}ms)");
                 }
 
                 string response = await responseTask;
@@ -236,17 +236,17 @@ namespace MotorControlScreen.Services
                 }
                 else
                 {
-                    return Result.Failure<string>($"Beklenmeyen yanit: '{response}' (beklenen: '{expectedResponse}')");
+                    return Result.Failure<string>($"Unexpected: '{response}' (expected: '{expectedResponse}')");
                 }
             }
             catch (TaskCanceledException)
             {
-                return Result.Failure<string>("Islem iptal edildi.");
+                return Result.Failure<string>("Process cancelled.");
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"SendAndWait error: {ex.Message}");
-                return Result.Failure<string>($"Yanit bekleme hatasi: {ex.Message}");
+                return Result.Failure<string>($"SendAndWait error: {ex.Message}");
             }
             finally
             {

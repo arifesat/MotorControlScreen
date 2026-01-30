@@ -31,20 +31,5 @@ namespace MotorControlScreen.View.UserControls
                 disposable.Dispose();
             }
         }
-
-        private void ComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-
-        }
-
-        private void TextBox_TextChanged(object sender, TextChangedEventArgs e)
-        {
-
-        }
-
-        private void SerialPortSelectorBox_TextChanged(object sender, TextChangedEventArgs e)
-        {
-
-        }
     }
 }
