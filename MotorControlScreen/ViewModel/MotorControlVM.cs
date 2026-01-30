@@ -75,7 +75,7 @@ namespace MotorControlScreen.ViewModel
                         }
                         catch (Exception ex)
                         {
-                            System.Diagnostics.Debug.WriteLine("BaudRate update error: " + ex.Message);
+                            Debug.WriteLine("BaudRate update error: " + ex.Message);
                         }
                     }
 
@@ -185,7 +185,6 @@ namespace MotorControlScreen.ViewModel
                     return caption.Substring(startIndex + 1, endIndex - startIndex - 1);
                 }
             }
-
             return null; 
         }
 
@@ -218,19 +217,14 @@ namespace MotorControlScreen.ViewModel
                 SendSerialData(enableCmd);
 
                 _currentState = CommunicationState.WaitingForReady;
-                System.Diagnostics.Debug.WriteLine("Durum: Onay Bekliyor.");
+                Debug.WriteLine("Durum: Onay Bekliyor.");
             }
             catch(Exception ex)
             {
                 MessageBox.Show("Baglanti hatas: " + ex.Message);
-                System.Diagnostics.Debug.WriteLine(ex.Message);
+                Debug.WriteLine(ex.Message);
                 _currentState = CommunicationState.Idle;
             }
-
-            //string commandToSend = RunMotor();
-
-            //System.Diagnostics.Debug.WriteLine($"Sending to {SelectedSerialPort.PortName}: {commandToSend}");
-            //MessageBox.Show($"Cihaz ID: {SelectedSerialPort.DeviceId}\nPort: {SelectedSerialPort.PortName}\nVeri: {commandToSend}");
         }
 
         private void SerialPort_DataReceived(object sender, SerialDataReceivedEventArgs e)
@@ -239,39 +233,41 @@ namespace MotorControlScreen.ViewModel
             {
                 string response = _serialPort.ReadLine().Trim();
                 Debug.WriteLine(response);
-                System.Diagnostics.Debug.WriteLine("Gelen Veri: " + response);
-
-                switch (_currentState)
+                Debug.WriteLine("Gelen Veri: " + response);
+                if (response.StartsWith("<") && response.EndsWith(">"))
                 {
-                    case CommunicationState.WaitingForReady:
-                        if (response == "DEVICE_READY")
-                        {
-                            string motorCmd = GetCommandParameter();
-                            SendSerialData(motorCmd);
-
-                            _currentState = CommunicationState.WaitingForProcess;
-                            System.Diagnostics.Debug.WriteLine("Durum: islemin bitmesi bekleniyor.");
-                        }
-                        break;
-                    case CommunicationState.WaitingForProcess:
-                        if (response == "PROCESS_DONE")
-                        {
-                            string disableCmd = DeactivateMotor();
-                            SendSerialData(disableCmd);
-
-                            _currentState = CommunicationState.Idle;
-
-                            Application.Current.Dispatcher.Invoke(() =>
+                    switch (_currentState)
+                    {
+                        case CommunicationState.WaitingForReady:
+                            if (response == "<DEVICE_READY>")
                             {
-                                MessageBox.Show("İşlem Başarıyla Tamamlandı!");
-                            });
-                        }
-                        break;
+                                string motorCmd = GetCommandParameter();
+                                SendSerialData(motorCmd);
+
+                                _currentState = CommunicationState.WaitingForProcess;
+                                Debug.WriteLine("Durum: islemin bitmesi bekleniyor.");
+                            }
+                            break;
+                        case CommunicationState.WaitingForProcess:
+                            if (response == "<PROCESS_DONE>")
+                            {
+                                string disableCmd = DeactivateMotor();
+                                SendSerialData(disableCmd);
+
+                                _currentState = CommunicationState.Idle;
+
+                                Application.Current.Dispatcher.Invoke(() =>
+                                {
+                                    MessageBox.Show("İşlem Başarıyla Tamamlandı!");
+                                });
+                            }
+                            break;
+                    }
                 }
             }
             catch(Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine("Okuma hatasi: " + ex.Message);
+                Debug.WriteLine("Okuma hatasi: " + ex.Message);
             }
         }
 
@@ -280,7 +276,7 @@ namespace MotorControlScreen.ViewModel
             if (_serialPort.IsOpen)
             {
                 _serialPort.WriteLine(data);
-                System.Diagnostics.Debug.WriteLine("Giden: " + data);
+                Debug.WriteLine("Giden: " + data);
             }
         }
 
@@ -360,7 +356,6 @@ namespace MotorControlScreen.ViewModel
             get => _isSettingsOpen;
             set { _isSettingsOpen = value; OnPropertyChanged(); }
         }
-
 
         public MotorControlVM()
         {
