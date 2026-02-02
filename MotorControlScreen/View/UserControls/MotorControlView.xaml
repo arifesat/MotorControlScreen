@@ -243,8 +243,7 @@
                                 <Setter Property="Background" TargetName="border" Value="#1B495F"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="false">
-                                <Setter Property="Background" TargetName="border" Value="#DDDDDD"/>
-                                <Setter Property="Foreground" Value="#888888"/>
+                                <Setter Property="Opacity" Value="0.4"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -331,8 +330,7 @@
                         Command="{Binding DisconnectPortCommand}"
                         IsEnabled="{Binding IsPortConnected}"
                         Content="Disconnect"
-                        Margin="5"
-                        Background="#004058"/>
+                        Margin="5"/>
             </Grid>
 
             <TextBlock Text="Select Motor:" 

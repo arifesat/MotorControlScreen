@@ -215,6 +215,7 @@ namespace MotorControlScreen.ViewModel
                         return;
                     }
                     OnPropertyChanged(nameof(IsPortConnected));
+                    OnPropertyChanged(nameof(IsPortDisconnected));
                 }
             }
 
@@ -303,6 +304,7 @@ namespace MotorControlScreen.ViewModel
         {
             _commandService?.ClosePort();
             OnPropertyChanged(nameof(IsPortConnected));
+            OnPropertyChanged(nameof(IsPortDisconnected));
         }
         
         private int _stepCount;
