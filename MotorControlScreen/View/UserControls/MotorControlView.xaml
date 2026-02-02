@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:MotorControlScreen.View.UserControls"
         xmlns:vm="clr-namespace:MotorControlScreen.ViewModel"
         mc:Ignorable="d"
-        d:DesignHeight="500" 
+        d:DesignHeight="600" 
         d:DesignWidth="400"
         Background="#191919">
     
@@ -260,7 +260,7 @@
                        Foreground="White"
                        FontWeight="Bold" 
                        Margin="0,0,0,5"/>
-            <Grid Margin="0,0,0,15">
+            <Grid Margin="0,0,0,5">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -285,6 +285,21 @@
             </Grid>
 
             <StackPanel>
+                <TextBlock Text="Device Instance ID:"
+               FontWeight="Bold"
+               FontSize="12"
+               Foreground="White"
+               Margin="5"/>
+                <TextBlock Text="{Binding SelectedSerialPort.DeviceId}"
+               TextWrapping="Wrap" 
+               Foreground="Gray"
+               Margin="1,0,1,5"
+               Padding="5"
+               Background="#272727"
+               Height="30"/>
+            </StackPanel>
+
+            <StackPanel>
                 <TextBlock Text="Baud Rate:"
                            FontWeight="Bold"
                            FontSize="12"
@@ -299,21 +314,27 @@
                          Height="30"
                          VerticalContentAlignment="Center"/>
             </StackPanel>
-            
-            <StackPanel>
-                <TextBlock Text="Device Instance ID:"
-                           FontWeight="Bold"
-                           FontSize="12"
-                           Foreground="White"
-                           Margin="5"/>
-                <TextBlock Text="{Binding SelectedSerialPort.DeviceId}"
-                           TextWrapping="Wrap" 
-                           Foreground="Gray"
-                           Margin="1,0,1,5"
-                           Padding="5"
-                           Background="#272727"
-                           Height="30"/>
-            </StackPanel>
+
+            <Grid Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0"
+                        Style="{StaticResource RoundedBtnStyle}"
+                        Command="{Binding ConnectPortCommand}"
+                        IsEnabled="{Binding IsPortDisconnected}"
+                        Content="Connect"
+                        Margin="5"/>
+                <Button Grid.Column="1"
+                        Style="{StaticResource RoundedBtnStyle}"
+                        Command="{Binding DisconnectPortCommand}"
+                        IsEnabled="{Binding IsPortConnected}"
+                        Content="Disconnect"
+                        Margin="5"
+                        Background="#004058"/>
+            </Grid>
+
             <TextBlock Text="Select Motor:" 
                        Foreground="White"
                        FontWeight="Bold" 
@@ -455,6 +476,7 @@
             <Button Content="Run Motor"
                     Style="{StaticResource RoundedBtnStyle}"
                     Command="{Binding RunMotorCommand}"
+                    IsEnabled="{Binding IsPortConnected}"
                     Height="40" 
                     Margin="0,10,0,10" 
                     FontSize="14"/>

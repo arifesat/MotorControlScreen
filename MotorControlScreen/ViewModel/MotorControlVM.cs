@@ -78,6 +78,9 @@ namespace MotorControlScreen.ViewModel
             }
         }
 
+        public bool IsPortConnected => _commandService.IsConnected;
+        public bool IsPortDisconnected => !_commandService.IsConnected;
+
         public ObservableCollection<MotorItem> Motors { get; } = new ObservableCollection<MotorItem>
         {
             new MotorItem { Name = "Motor 1" },
@@ -110,6 +113,9 @@ namespace MotorControlScreen.ViewModel
         public ICommand RefreshPortsCommand { get; }
         public ICommand RunMotorCommand { get; }
         public ICommand OpenSettingsCommand { get; }
+        public ICommand ConnectPortCommand { get; }
+        public ICommand DisconnectPortCommand { get; }
+
 
         private void RefreshPorts(object obj)
         {
@@ -181,7 +187,7 @@ namespace MotorControlScreen.ViewModel
             return null; 
         }
 
-        private async void ExecuteRunMotor(object obj)
+        private void ConnectPort(object obj)
         {
             if (SelectedSerialPort == null)
             {
@@ -197,12 +203,9 @@ namespace MotorControlScreen.ViewModel
 
             try
             {
-                IsOperationInProgress = true;
-
                 // Configure and open port if needed
                 _commandService.ConfigurePort(SelectedSerialPort.PortName, SelectedBaudRate);
-                
-                bool portWasJustOpened = false;
+
                 if (!_commandService.IsConnected)
                 {
                     var openResult = _commandService.OpenPort();
@@ -211,16 +214,57 @@ namespace MotorControlScreen.ViewModel
                         MessageBox.Show(openResult.Error);
                         return;
                     }
-                    portWasJustOpened = true;
+                    OnPropertyChanged(nameof(IsPortConnected));
                 }
+            }
+
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Unexpected Error: {ex.Message}");
+                Debug.WriteLine($"ExecuteRunMotor error: {ex.Message}");
+            }
+        }
+
+        private async void ExecuteRunMotor(object obj)
+        {
+            //if (SelectedSerialPort == null)
+            //{
+            //    MessageBox.Show("Please select a port");
+            //    return;
+            //}
+
+            //if (IsOperationInProgress)
+            //{
+            //    MessageBox.Show("There is an ongoing process.");
+            //    return;
+            //}
+
+            try
+            {
+                IsOperationInProgress = true;
+
+                // Configure and open port if needed
+                //_commandService.ConfigurePort(SelectedSerialPort.PortName, SelectedBaudRate);
+                
+                //bool portWasJustOpened = false;
+                //if (!_commandService.IsConnected)
+                //{
+                //    var openResult = _commandService.OpenPort();
+                //    if (!openResult.IsSuccess)
+                //    {
+                //        MessageBox.Show(openResult.Error);
+                //        return;
+                //    }
+                //    portWasJustOpened = true;
+                //}
 
                 // If port was just opened, wait for Arduino to boot (reset due to DTR)
-                if (portWasJustOpened)
-                {
-                Debug.WriteLine("Port just opened - waiting for Arduino to boot...");
-                await Task.Delay(2000); // Wait 2 seconds for Arduino reset and boot
-                _commandService.ClearBuffers(); // Clear any boot garbage
-                }
+                //if (portWasJustOpened)
+                //{
+                //Debug.WriteLine("Port just opened - waiting for Arduino to boot...");
+                //await Task.Delay(2000); // Wait 2 seconds for Arduino reset and boot
+                //_commandService.ClearBuffers(); // Clear any boot garbage
+                //}
 
                 // Get motor parameters
                 int motorIndex = Motors.IndexOf(SelectedMotor);
@@ -255,9 +299,10 @@ namespace MotorControlScreen.ViewModel
             }
         }
 
-        public void ClosePort()
+        public void DisconnectPort(object obj)
         {
             _commandService?.ClosePort();
+            OnPropertyChanged(nameof(IsPortConnected));
         }
         
         private int _stepCount;
@@ -339,6 +384,8 @@ namespace MotorControlScreen.ViewModel
 
             RefreshPortsCommand = new RelayCommand(RefreshPorts);
             RunMotorCommand = new RelayCommand(ExecuteRunMotor);
+            ConnectPortCommand = new RelayCommand(ConnectPort);
+            DisconnectPortCommand = new RelayCommand(DisconnectPort);
 
             LoadSettings();
 

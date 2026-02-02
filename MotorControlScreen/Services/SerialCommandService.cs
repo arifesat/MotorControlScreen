@@ -259,7 +259,6 @@ namespace MotorControlScreen.Services
             }
         }
 
-
         private void OnDataReceived(object sender, SerialDataReceivedEventArgs e)
         {
             try
