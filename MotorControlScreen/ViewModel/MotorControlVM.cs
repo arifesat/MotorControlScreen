@@ -14,6 +14,7 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using MotorControlScreen.Services;
 using MotorControlScreen.Models;
+using static MotorControlScreen.Models.CommandBuilder;
 
 namespace MotorControlScreen.ViewModel
 {
@@ -307,9 +308,9 @@ namespace MotorControlScreen.ViewModel
             OnPropertyChanged(nameof(IsPortDisconnected));
         }
         
-        private int _stepCount;
+        private uint _stepCount;
 
-        public int StepCount
+        public uint StepCount
         {
             get { return _stepCount; }
             set
@@ -325,15 +326,22 @@ namespace MotorControlScreen.ViewModel
             get => _stepCount == 0 ? string.Empty : _stepCount.ToString();
             set
             {
-                if(value.Length > 5)
+                if(value.Length > 11)
                 {
                     OnPropertyChanged();
                     return;
                 }
 
-                if(int.TryParse(value, out int result))
+                if(ulong.TryParse(value, out ulong result))
                 {
-                    _stepCount = result;
+                    if(result > uint.MaxValue)
+                    {
+                        _stepCount = uint.MaxValue;
+                    }
+                    else
+                    {
+                        _stepCount = (uint)result;
+                    }
                 }
                 else
                 {
@@ -341,7 +349,6 @@ namespace MotorControlScreen.ViewModel
                 }
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(StepCount));
-
             }
         }
 
@@ -431,19 +438,20 @@ namespace MotorControlScreen.ViewModel
         public string GetCommandParameter()
         {
             int motorIndex = Motors.IndexOf(SelectedMotor);
-            return $"<M{motorIndex}{DirectionValue}{StepCount:D5}>";
+            int direction = int.Parse(DirectionValue);
+            return CommandBuilder.BuildMotorCommand(motorIndex, direction, StepCount);
         }
 
         public string ActivateMotor()
         {
             int motorIndex = Motors.IndexOf(SelectedMotor);
-            return $"<E{motorIndex}1>";
+            return CommandBuilder.BuildEnableCommand(motorIndex);
         }
 
         public string DeactivateMotor()
         {
             int motorIndex = Motors.IndexOf(SelectedMotor);
-            return $"<E{motorIndex}0>";
+            return CommandBuilder.BuildDisableCommand(motorIndex);
         }
 
         public string RunMotor()

@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Diagnostics;
 using MotorControlScreen.Models;
+using static MotorControlScreen.Models.CommandBuilder;
 
 namespace MotorControlScreen.Services
 {
@@ -131,7 +132,7 @@ namespace MotorControlScreen.Services
         public async Task<Result<string>> SendMotorSequenceAsync(
             int motorIndex, 
             int direction, 
-            int steps, 
+            uint steps, 
             int timeoutMs = 5000)
         {
             if (!_serialPort.IsOpen)
@@ -148,7 +149,7 @@ namespace MotorControlScreen.Services
                 await Task.Delay(50);
 
                 // Step 1: Send Enable Command and wait for DEVICE_READY
-                string enableCmd = $"<E{motorIndex}1>";
+                string enableCmd = BuildEnableCommand(motorIndex);
                 var readyResult = await SendAndWaitAsync(enableCmd, "<DEVICE_READY>", timeoutMs);
                 if (!readyResult.IsSuccess)
                 {
@@ -156,7 +157,7 @@ namespace MotorControlScreen.Services
                 }
 
                 // Step 2: Send Motor Command and wait for PROCESS_DONE
-                string motorCmd = $"<M{motorIndex}{direction}{steps:D5}>";
+                string motorCmd = BuildMotorCommand(motorIndex, direction, steps);
                 var doneResult = await SendAndWaitAsync(motorCmd, "<PROCESS_DONE>", timeoutMs);
                 if (!doneResult.IsSuccess)
                 {
@@ -164,7 +165,7 @@ namespace MotorControlScreen.Services
                 }
 
                 // Step 3: Send Disable Command and wait for DEVICE_IDLE
-                string disableCmd = $"<E{motorIndex}0>";
+                string disableCmd = BuildDisableCommand(motorIndex);
                 var idleResult = await SendAndWaitAsync(disableCmd, "<DEVICE_IDLE>", timeoutMs);
                 if (!idleResult.IsSuccess)
                 {

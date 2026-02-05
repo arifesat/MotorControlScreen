@@ -8,7 +8,7 @@
         mc:Ignorable="d"
         d:DesignHeight="600" 
         d:DesignWidth="400"
-        Background="#191919">
+        Background="#1c1c1c">
     
     <UserControl.DataContext>
         <vm:MotorControlVM/>
@@ -420,7 +420,7 @@
                          Background="#272727"
                          Foreground="White"
                          BorderBrush="#272727"/>
-                <TextBlock Text="1-99999"
+                <TextBlock Text="1-4294967295"
                            Foreground="LightGray"
                            Padding="5"
                            Margin="1,0,1,0"
