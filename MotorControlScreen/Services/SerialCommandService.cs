@@ -132,7 +132,7 @@ namespace MotorControlScreen.Services
         public async Task<Result<string>> SendMotorSequenceAsync(
             int motorIndex, 
             int direction, 
-            uint steps, 
+            int steps, 
             int timeoutMs = 5000)
         {
             if (!_serialPort.IsOpen)

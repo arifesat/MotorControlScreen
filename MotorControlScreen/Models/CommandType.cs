@@ -64,9 +64,9 @@ namespace MotorControlScreen.Models
         /// <param name="direction">Yön (0 veya 1)</param>
         /// <param name="steps">Adım sayısı</param>
         /// <returns>Örnek: <Motor:0012345></returns>
-        public static string BuildMotorCommand(int motorIndex, int direction, uint steps)
+        public static string BuildMotorCommand(int motorIndex, int direction, int steps)
         {
-            return Build(CommandType.MOTOR, $"{motorIndex}{direction}{steps:D10}");
+            return Build(CommandType.MOTOR, $"{motorIndex}{direction}{steps:D5}");
         }
     }
 }

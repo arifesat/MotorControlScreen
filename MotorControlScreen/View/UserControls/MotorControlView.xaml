@@ -420,7 +420,7 @@
                          Background="#272727"
                          Foreground="White"
                          BorderBrush="#272727"/>
-                <TextBlock Text="1-4294967295"
+                <TextBlock Text="1-60.000"
                            Foreground="LightGray"
                            Padding="5"
                            Margin="1,0,1,0"

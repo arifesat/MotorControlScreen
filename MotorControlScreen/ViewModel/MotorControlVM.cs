@@ -308,9 +308,9 @@ namespace MotorControlScreen.ViewModel
             OnPropertyChanged(nameof(IsPortDisconnected));
         }
         
-        private uint _stepCount;
+        private int _stepCount;
 
-        public uint StepCount
+        public int StepCount
         {
             get { return _stepCount; }
             set
@@ -326,21 +326,21 @@ namespace MotorControlScreen.ViewModel
             get => _stepCount == 0 ? string.Empty : _stepCount.ToString();
             set
             {
-                if(value.Length > 11)
+                if(value.Length > 6)
                 {
                     OnPropertyChanged();
                     return;
                 }
 
-                if(ulong.TryParse(value, out ulong result))
+                if(uint.TryParse(value, out uint result))
                 {
-                    if(result > uint.MaxValue)
+                    if(result > 60000)
                     {
-                        _stepCount = uint.MaxValue;
+                        _stepCount = 60000;
                     }
                     else
                     {
-                        _stepCount = (uint)result;
+                        _stepCount = (int)result;
                     }
                 }
                 else
