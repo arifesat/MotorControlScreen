@@ -44,7 +44,7 @@ namespace MotorControlScreen.Models
         /// <returns>Örnek: <Engine:01></returns>
         public static string BuildEnableCommand(int motorIndex)
         {
-            return Build(CommandType.ENABLE, $"{motorIndex}1");
+            return Build(CommandType.ENABLE, $"{motorIndex},1");
         }
 
         /// <summary>
@@ -54,7 +54,7 @@ namespace MotorControlScreen.Models
         /// <returns>Örnek: <Engine:00></returns>
         public static string BuildDisableCommand(int motorIndex)
         {
-            return Build(CommandType.ENABLE, $"{motorIndex}0");
+            return Build(CommandType.ENABLE, $"{motorIndex},0");
         }
 
         /// <summary>
@@ -66,7 +66,7 @@ namespace MotorControlScreen.Models
         /// <returns>Örnek: <Motor:0012345></returns>
         public static string BuildMotorCommand(int motorIndex, int direction, int steps)
         {
-            return Build(CommandType.MOTOR, $"{motorIndex}{direction}{steps:D5}");
+            return Build(CommandType.MOTOR, $"{motorIndex},{direction},{steps:D5}");
         }
     }
 }

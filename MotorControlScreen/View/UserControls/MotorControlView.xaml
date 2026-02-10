@@ -9,7 +9,7 @@
         d:DesignHeight="600" 
         d:DesignWidth="400"
         Background="#1c1c1c">
-    
+
     <UserControl.DataContext>
         <vm:MotorControlVM/>
     </UserControl.DataContext>
@@ -39,9 +39,9 @@
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter TargetName="Border" Property="Background" Value="#3E3E42"/>
                 </Trigger>
-             </ControlTemplate.Triggers>
+            </ControlTemplate.Triggers>
         </ControlTemplate>
-        
+
         <!-- Main Combobox -->
         <Style x:Key="DarkComboBoxStyle" TargetType="{x:Type ComboBox}">
             <Setter Property="Foreground" Value="White"/>
@@ -209,7 +209,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        
+
         <!--Rounded Button Style-->
         <Style x:Key="RoundedBtnStyle" TargetType="Button">
             <Setter Property="Background" Value="#266584"/>
@@ -359,7 +359,7 @@
                                   Stretch="Uniform"/>
                         </Grid>
                     </Button>
-                
+
                     <Popup IsOpen="{Binding IsSettingsOpen}" 
                            PlacementTarget="{Binding ElementName=MainContainer}" 
                            Placement="Center"
@@ -374,7 +374,7 @@
                                 Width="250"
                                 Height="300"
                                 Margin="5">
-                            
+
                             <StackPanel>
                                 <TextBlock Text="Motor Names" FontWeight="Bold" Margin="0,0,0,10" Foreground="White"/>
 
@@ -395,7 +395,7 @@
                                          Background="#272727" Foreground="White" BorderThickness="0"
                                          FontSize="14"
                                          Padding="5"/>
-                
+
                                 <Button Content="Save" 
                                         Command="{Binding OpenSettingsCommand}"
                                         Background="#272727" 
@@ -468,7 +468,7 @@
                            FontSize="16"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"/>
-                
+
             </Grid>
 
             <Button Content="Run Motor"
