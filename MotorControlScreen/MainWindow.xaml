@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:MotorControlScreen"
         xmlns:views="clr-namespace:MotorControlScreen.View.UserControls"
         mc:Ignorable="d"
-        Title="Motor Control" Height="600" Width="600"
+        Title="Motor Control" Height="650" Width="600"
         Background="#1c1c1c">
     <Grid>
         <views:MotorControlView HorizontalAlignment="Stretch"

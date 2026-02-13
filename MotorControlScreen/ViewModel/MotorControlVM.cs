@@ -117,6 +117,7 @@ namespace MotorControlScreen.ViewModel
         public ICommand OpenSettingsCommand { get; }
         public ICommand ConnectPortCommand { get; }
         public ICommand DisconnectPortCommand { get; }
+        public ICommand SetStepDelayCommand { get; }
 
 
         private void RefreshPorts(object obj)
@@ -308,7 +309,49 @@ namespace MotorControlScreen.ViewModel
             OnPropertyChanged(nameof(IsPortConnected));
             OnPropertyChanged(nameof(IsPortDisconnected));
         }
-        
+
+        private async void ExecuteSetStepDelay(object obj)
+        {
+            if (StepDelay <= 0)
+            {
+                CustomMessageBox.Show("Please enter a valid step delay value.", MessageType.Warning);
+                return;
+            }
+
+            if (IsOperationInProgress)
+            {
+                CustomMessageBox.Show("There is an ongoing process.", MessageType.Warning);
+                return;
+            }
+
+            try
+            {
+                IsOperationInProgress = true;
+
+                int timeoutMs = Properties.Settings.Default.commandTimeout;
+
+                var result = await _commandService.SetStepDelayAsync(StepDelay, timeoutMs);
+
+                if (result.IsSuccess)
+                {
+                    CustomMessageBox.Show($"Step delay set to {StepDelay}.", MessageType.Success);
+                }
+                else
+                {
+                    CustomMessageBox.Show($"Error: {result.Error}", MessageType.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                CustomMessageBox.Show($"Unexpected Error: {ex.Message}", MessageType.Error);
+                Debug.WriteLine($"ExecuteSetStepDelay error: {ex.Message}");
+            }
+            finally
+            {
+                IsOperationInProgress = false;
+            }
+        }
+
         private int _stepCount;
 
         public int StepCount
@@ -350,6 +393,50 @@ namespace MotorControlScreen.ViewModel
                 }
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(StepCount));
+            }
+        }
+
+        private int _stepDelay;
+
+        public int StepDelay
+        {
+            get => _stepDelay;
+            set
+            {
+                _stepDelay = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(StepDelayText));
+            }
+        }
+
+        public string StepDelayText
+        {
+            get => _stepDelay == 0 ? string.Empty : _stepDelay.ToString();
+            set
+            {
+                if (value != null && value.Length > 5)
+                {
+                    OnPropertyChanged();
+                    return;
+                }
+
+                if (uint.TryParse(value, out uint result))
+                {
+                    if (result > 99999)
+                    {
+                        _stepDelay = 99999;
+                    }
+                    else
+                    {
+                        _stepDelay = (int)result;
+                    }
+                }
+                else
+                {
+                    _stepDelay = 0;
+                }
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(StepDelay));
             }
         }
 
@@ -396,6 +483,7 @@ namespace MotorControlScreen.ViewModel
             RunMotorCommand = new RelayCommand(ExecuteRunMotor);
             ConnectPortCommand = new RelayCommand(ConnectPort);
             DisconnectPortCommand = new RelayCommand(DisconnectPort);
+            SetStepDelayCommand = new RelayCommand(ExecuteSetStepDelay);
 
             LoadSettings();
 

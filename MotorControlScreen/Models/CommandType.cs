@@ -17,7 +17,8 @@ namespace MotorControlScreen.Models
         /// Format: Motor:{motorIndex}{direction}{steps}
         /// Örnek: <Motor:0012345> (Motor 0, yön 0, 12345 adım)
         /// </summary>
-        MOTOR
+        MOTOR,
+        STEP_DELAY
     }
 
     /// <summary>
@@ -67,6 +68,16 @@ namespace MotorControlScreen.Models
         public static string BuildMotorCommand(int motorIndex, int direction, int steps)
         {
             return Build(CommandType.MOTOR, $"{motorIndex},{direction},{steps:D5}");
+        }
+
+        /// <summary>
+        /// Set step delay command
+        /// </summary>
+        /// <param name="stepDelay"/>
+        /// <returns>Örnek: <STEP_DELAY:00000></returns>
+        public static string BuildStepDelayCommand(int stepDelay)
+        {
+            return Build(CommandType.STEP_DELAY, $"{stepDelay:D5}");
         }
     }
 }

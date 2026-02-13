@@ -1,10 +1,10 @@
+using MotorControlScreen.Models;
 using System;
+using System.Diagnostics;
 using System.IO.Ports;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Diagnostics;
-using MotorControlScreen.Models;
 using static MotorControlScreen.Models.CommandBuilder;
 
 namespace MotorControlScreen.Services
@@ -126,6 +126,44 @@ namespace MotorControlScreen.Services
             catch (Exception ex)
             {
                 Debug.WriteLine($"Buffer clear error: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<string>> SetStepDelayAsync(
+            int stepDelay,
+            int timeoutMs = 5000)
+        {
+
+            if (!_serialPort.IsOpen)
+            {
+                return Result.Failure<string>("Serial ports are not open.");
+            }
+
+            try
+            {
+                // Clear any leftover data from previous operations
+                ClearBuffers();
+
+                // Small delay to ensure buffers are clear
+                await Task.Delay(50);
+
+                string stepsDelaySet = BuildStepDelayCommand(stepDelay);
+                var stepDelayResult = await SendAndWaitAsync(stepsDelaySet, "<STEP_DELAY_SET>", timeoutMs);
+                if(!stepDelayResult.IsSuccess)
+                {
+                    return Result.Failure<string>($"STEP_DELAY_SET timeout error: {stepDelayResult.Error}");
+                }
+                return Result.Success("Setting step delay is completed.");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Setting step delay error: {ex.Message}");
+                return Result.Failure<string>($"Setting step delay error: {ex.Message}");
+            }
+            finally
+            {
+                // Clean up after operation
+                ClearBuffers();
             }
         }
 
