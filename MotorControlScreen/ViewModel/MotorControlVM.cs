@@ -14,6 +14,7 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using MotorControlScreen.Services;
 using MotorControlScreen.Models;
+using MotorControlScreen.View;
 using static MotorControlScreen.Models.CommandBuilder;
 
 namespace MotorControlScreen.ViewModel
@@ -147,7 +148,7 @@ namespace MotorControlScreen.ViewModel
 
             catch(Exception ex)
             {
-                MessageBox.Show("Error while scanning for ports " + ex.Message);
+                CustomMessageBox.Show("Error while scanning for ports: " + ex.Message, MessageType.Error);
             }
 
             string lastId = Properties.Settings.Default.LastPortDeviceId;
@@ -192,13 +193,13 @@ namespace MotorControlScreen.ViewModel
         {
             if (SelectedSerialPort == null)
             {
-                MessageBox.Show("Please select a port");
+                CustomMessageBox.Show("Please select a port.", MessageType.Warning);
                 return;
             }
 
             if (IsOperationInProgress)
             {
-                MessageBox.Show("There is an ongoing process.");
+                CustomMessageBox.Show("There is an ongoing process.", MessageType.Warning);
                 return;
             }
 
@@ -212,7 +213,7 @@ namespace MotorControlScreen.ViewModel
                     var openResult = _commandService.OpenPort();
                     if (!openResult.IsSuccess)
                     {
-                        MessageBox.Show(openResult.Error);
+                        CustomMessageBox.Show(openResult.Error, MessageType.Error);
                         return;
                     }
                     OnPropertyChanged(nameof(IsPortConnected));
@@ -222,7 +223,7 @@ namespace MotorControlScreen.ViewModel
 
             catch (Exception ex)
             {
-                MessageBox.Show($"Unexpected Error: {ex.Message}");
+                CustomMessageBox.Show($"Unexpected Error: {ex.Message}", MessageType.Error);
                 Debug.WriteLine($"ExecuteRunMotor error: {ex.Message}");
             }
         }
@@ -283,16 +284,16 @@ namespace MotorControlScreen.ViewModel
                 // Show result
                 if (result.IsSuccess)
                 {
-                    MessageBox.Show("Process completed successfully!");
+                    CustomMessageBox.Show("Process completed successfully!", MessageType.Success);
                 }
                 else
                 {
-                    MessageBox.Show($"Error: {result.Error}");
+                    CustomMessageBox.Show($"Error: {result.Error}", MessageType.Error);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Unexpected Error: {ex.Message}");
+                CustomMessageBox.Show($"Unexpected Error: {ex.Message}", MessageType.Error);
                 Debug.WriteLine($"ExecuteRunMotor error: {ex.Message}");
             }
             finally
