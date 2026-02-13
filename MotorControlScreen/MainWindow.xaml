@@ -1,4 +1,4 @@
-﻿<Window x:Class="MotorControlScreen.MainWindow"
+<Window x:Class="MotorControlScreen.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -6,7 +6,8 @@
         xmlns:local="clr-namespace:MotorControlScreen"
         xmlns:views="clr-namespace:MotorControlScreen.View.UserControls"
         mc:Ignorable="d"
-        Title="MainWindow" Height="600" Width="600">
+        Title="Motor Control" Height="600" Width="600"
+        Background="#1c1c1c">
     <Grid>
         <views:MotorControlView HorizontalAlignment="Stretch"
                                 VerticalAlignment="Stretch"
